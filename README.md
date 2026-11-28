@@ -16,6 +16,37 @@ and run three experiments: **(1)** main comparison on CIFAKE, **(2)** robustness
 **(3)** generalisation to generators not seen in training (GenImage). Grad-CAM shows where ResNet-50 looks,
 and a Gradio app gives a live demo.
 
+## Results
+
+**Main comparison** (CIFAKE test set):
+
+| Method | Accuracy | F1 | AUC |
+|---|---|---|---|
+| FFT + SVM | 83.5% | 0.834 | 0.913 |
+| **ResNet-50** | **96.6%** | **0.966** | **0.995** |
+| CLIP + linear probe | 90.2% | 0.902 | 0.966 |
+
+**Robustness** (accuracy after common edits to the test images):
+
+| Edit | FFT + SVM | ResNet-50 | CLIP + linear probe |
+|---|---|---|---|
+| None | 83.5% | 96.6% | 90.2% |
+| JPEG quality 50 | 71.4% | 94.0% | 86.8% |
+| Gaussian noise σ=8 | 63.6% | 92.6% | 87.4% |
+| Blur σ=1 | 47.1% | 58.8% | **82.9%** |
+| Resize to ½ | 45.9% | 60.6% | **78.5%** |
+
+**Takeaway:** ResNet-50 is the most accurate on clean and compressed images, but it drops to
+about 60% once images are blurred or resized, which removes the fine pixel traces it relies on.
+The frozen CLIP features lose much less, so CLIP is the safer choice when images may have been
+edited or re-shared.
+
+![Accuracy under each edit](results/fig_robustness.png)
+
+**Where ResNet-50 looks** (Grad-CAM):
+
+![Grad-CAM heatmaps](results/fig_gradcam.png)
+
 ---
 
 ## Quick start (Google Colab — recommended)
