@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.plotstyle import INK2, METHOD_COLORS, METHOD_LABELS, METHOD_ORDER, setup  # noqa: E402
 from src.perturb import DEFAULT_SUITE  # noqa: E402
 
+TEST_LABELS = {"cifake": "CIFAKE", "midjourney": "Midjourney", "biggan": "BigGAN"}
 PERT_LABELS = {"none": "Clean", "jpeg:95": "JPEG 95", "jpeg:75": "JPEG 75", "jpeg:50": "JPEG 50",
                "blur:1": "Blur σ=1", "blur:2": "Blur σ=2", "resize:0.5": "Resize ½", "noise:8": "Noise σ=8"}
 
@@ -98,9 +99,8 @@ def main():
         print("\nGENERALIZATION\n", g.round(3).to_string())
         fig, ax = plt.subplots(figsize=(3.5, 2.6))
         grouped_bars(ax, auc, methods, "ROC-AUC")
-        ax.set_xticklabels(tests, rotation=30, ha="right")
+        ax.set_xticklabels([TEST_LABELS.get(t, t) for t in tests])
         ax.axhline(0.5, color=INK2, lw=0.8, ls="--")
-        ax.text(len(tests) - 0.5, 0.51, "chance", fontsize=7, color=INK2, ha="right", va="bottom")
         fig.savefig(out / "fig_generalization.png")
         plt.close(fig)
 
