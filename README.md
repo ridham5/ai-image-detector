@@ -56,22 +56,21 @@ Summary:
 **Locally:**
 
 ```bash
-pip install torch torchvision
 pip install -r requirements.txt
 python scripts/download_cifake.py
-bash scripts/run_all.sh          # train and evaluate all three models
+bash scripts/run_all.sh          # train and evaluate on CIFAKE
 bash scripts/run_genimage.sh     # test on Midjourney and BigGAN
 ```
 
-On a Mac, use `bash scripts/run_overnight.sh` instead of `run_all.sh`. It trains ResNet-50 on the CPU, because PyTorch's Apple GPU (MPS) backend gave invalid training losses for this model.
+On a Mac, prefix both scripts with `DEVICE=cpu`. PyTorch's Apple GPU (MPS) backend gave invalid training losses for ResNet-50.
 
 Individual steps:
 
 ```bash
-python scripts/train.py --method resnet50 --train-dir data/cifake/train --max-per-class 10000 --epochs 2
-python scripts/evaluate.py --method resnet50 --test-dir data/cifake/test --test-name cifake --robustness
+python scripts/train.py --method resnet50 --train-dir data/cifake/train --max-per-class 10000
+python scripts/evaluate.py --method resnet50 --test-dir data/cifake/test --test-name cifake --max-per-class 2000 --robustness
 python scripts/make_tables.py --main-test cifake
-python app.py                     # demo in the browser
+python app.py
 ```
 
 `--method` can be `fft_svm`, `resnet50` or `clip_probe`.

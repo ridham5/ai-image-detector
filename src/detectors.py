@@ -84,7 +84,7 @@ class CNNDetector:
     """ResNet-50 pretrained on ImageNet; last layer replaced by one logit (fake vs real)."""
     name = "resnet50"
 
-    def __init__(self, img_size: int = 224, pretrained: bool = True):
+    def __init__(self, img_size: int = 160, pretrained: bool = True):
         self.img_size, self.pretrained = img_size, pretrained
         self.device = _device()
         self.model = self._build(pretrained).to(self.device)
