@@ -1,10 +1,4 @@
-"""Evaluation metrics and the shared results file.
-
-All methods output p = probability that the image is FAKE. We threshold at 0.5
-for accuracy / precision / recall / F1, and use the raw p for ROC-AUC.
-Every evaluation run appends one row to results/results.csv so the tables in
-the report can be rebuilt at any time with scripts/make_tables.py.
-"""
+"""Evaluation metrics and the shared results file."""
 from __future__ import annotations
 
 import csv
@@ -33,7 +27,6 @@ def compute_metrics(y_true, p_fake, threshold: float = 0.5) -> dict:
         "f1": f1_score(y_true, y_pred, zero_division=0),
         "auc": roc_auc_score(y_true, p_fake) if both else float("nan"),
         "ap": average_precision_score(y_true, p_fake) if both else float("nan"),
-        # accuracy on each class separately: tells you if a model just says "fake" for everything
         "real_acc": tn / (tn + fp) if (tn + fp) else float("nan"),
         "fake_acc": tp / (tp + fn) if (tp + fn) else float("nan"),
         "tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp),

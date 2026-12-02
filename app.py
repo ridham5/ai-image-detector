@@ -1,7 +1,4 @@
-"""Live demo: upload any image, see what each trained detector thinks + a Grad-CAM heatmap.
-
-    python app.py            (in Colab: add --share to get a public link)
-"""
+"""Gradio demo: score an uploaded image with each trained detector."""
 import argparse
 import sys
 from pathlib import Path

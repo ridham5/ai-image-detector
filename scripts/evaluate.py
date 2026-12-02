@@ -1,16 +1,4 @@
-"""Evaluate a trained detector on a test folder, optionally under several perturbations.
-Each (perturbation) run appends one row to results/results.csv.
-
-Examples
-    # main result on CIFAKE test set
-    python scripts/evaluate.py --method resnet50 --test-dir data/cifake/test --test-name cifake
-
-    # robustness: same test set, many perturbations
-    python scripts/evaluate.py --method resnet50 --test-dir data/cifake/test --test-name cifake --robustness
-
-    # generalisation: a different generator from GenImage
-    python scripts/evaluate.py --method resnet50 --test-dir data/genimage/midjourney/val --test-name midjourney
-"""
+"""Evaluate a trained detector on a test folder, optionally under several perturbations."""
 import argparse
 import sys
 import time

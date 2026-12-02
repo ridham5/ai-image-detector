@@ -1,11 +1,4 @@
-"""Make a tiny fake dataset to check the code runs end to end (NOT for real results).
-
-    python scripts/make_dummy_data.py --out data/dummy
-
-"Real" images = smooth random textures. "Fake" images = the same, but up-sampled with
-nearest-neighbour from a smaller size, which leaves a periodic grid pattern - a toy
-version of the up-sampling artifacts real generators leave behind.
-"""
+"""Make a small synthetic dataset for testing the pipeline."""
 import argparse
 from pathlib import Path
 

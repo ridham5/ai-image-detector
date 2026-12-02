@@ -1,19 +1,4 @@
-"""Download a small GenImage test set (Tiny-GenImage validation split) for the cross-generator experiment.
-
-    pip install pyarrow huggingface_hub
-    python scripts/download_genimage_tiny.py                       # Midjourney + BigGAN
-    python scripts/download_genimage_tiny.py --generators Midjourney BigGAN ADM
-
-Source: https://huggingface.co/datasets/TheKernel01/Tiny-GenImage (a scaled-down copy of GenImage,
-Zhu et al., NeurIPS 2023; licence CC BY-NC-SA 4.0). Only the validation split is downloaded
-(about 1.75 GB, 7,000 images), not the 6.5 GB training split.
-
-Writes, for each generator G:
-    data/genimage/<g>/val/ai/      that generator's AI images (original bytes, no re-encoding)
-    data/genimage/<g>/val/nature/  the same number of real photos (each generator gets different ones
-                                   when there are enough)
-so `scripts/evaluate.py --test-dir data/genimage/<g>/val` works directly.
-"""
+"""Download Tiny-GenImage validation images for the cross-generator test."""
 from __future__ import annotations
 
 import argparse
@@ -42,18 +27,14 @@ def image_ext(img: dict) -> str:
     for ext in (".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"):
         if p.endswith(ext):
             return ".jpg" if ext == ".jpeg" else ext
-    from PIL import Image  # fall back to sniffing the bytes
+    from PIL import Image
     with Image.open(io.BytesIO(img["bytes"])) as im:
         fmt = (im.format or "PNG").lower()
     return {"jpeg": ".jpg"}.get(fmt, "." + fmt)
 
 
 def split_rows(rows, gen_names, label_names, wanted, seed=0, per_class=None):
-    """Group rows into {generator: [fake rows]} and a list of real rows, then balance.
-
-    rows: dicts with keys image, label, generator (ints as stored in the parquet).
-    Returns {generator_name: (fake_rows, real_rows)}.
-    """
+    """Group rows into {generator: [fake rows]} and a list of real rows, then balance."""
     real_idx = {i for i, n in enumerate(label_names) if n.lower() == "real"} if label_names else {0}
     fakes, reals = defaultdict(list), []
     for r in rows:
@@ -70,10 +51,10 @@ def split_rows(rows, gen_names, label_names, wanted, seed=0, per_class=None):
             raise SystemExit(f"No images for generator '{g}'. Available: {sorted(fakes)}")
         rng.shuffle(fk)
         n = min(len(fk), per_class or len(fk))
-        if used + n <= len(reals):           # give each generator its own real photos
+        if used + n <= len(reals):
             rl = reals[used:used + n]
             used += n
-        else:                                 # not enough: reuse the real pool
+        else:
             rl = rng.sample(reals, min(n, len(reals)))
         n = min(n, len(rl))
         out[g] = (fk[:n], rl[:n])

@@ -1,16 +1,4 @@
-"""The three detectors behind one common interface.
-
-Every detector has:
-    fit(train_items, ...)            train on a list of (path, label)
-    predict_proba(images) -> array   P(fake) for a list of PIL images
-    save(path) / load(path)
-
-so evaluate.py, the robustness experiment and the demo treat all three the same.
-
-  FFTSVMDetector     Method 1  hand-crafted Fourier features + RBF SVM     (scikit-learn)
-  CNNDetector        Method 2  ImageNet ResNet-50, fine-tuned end to end    (PyTorch / torchvision)
-  CLIPProbeDetector  Method 3  frozen CLIP image encoder + logistic regr.   (open_clip + scikit-learn)
-"""
+"""The three detectors behind one common interface."""
 from __future__ import annotations
 
 import json
@@ -25,12 +13,6 @@ from .data import load_rgb
 from .fft_features import fft_feature
 
 
-def _batched(seq, n):
-    for i in range(0, len(seq), n):
-        yield seq[i:i + n]
-
-
-# --------------------------------------------------------------------------- Method 1
 class FFTSVMDetector:
     name = "fft_svm"
 
@@ -60,7 +42,6 @@ class FFTSVMDetector:
         X = self.features_from_paths([p for p, _ in train_items])
         y = np.array([l for _, l in train_items])
         print(f"[fft_svm] features {X.shape} in {time.time() - t:.1f}s; training SVM ...")
-        # SVM outputs a score, not a probability; Platt calibration (sigmoid) turns it into P(fake)
         svm = SVC(kernel="rbf", C=self.C, gamma=self.gamma, random_state=0)
         self.clf = make_pipeline(StandardScaler(),
                                  CalibratedClassifierCV(svm, method="sigmoid", cv=5, ensemble=False))
@@ -85,7 +66,6 @@ class FFTSVMDetector:
         return det
 
 
-# --------------------------------------------------------------------------- Method 2
 def _device():
     """Pick the device: env var DETECTOR_DEVICE (cpu / mps / cuda) wins, else the fastest available."""
     import os
@@ -121,7 +101,6 @@ class CNNDetector:
         norm = T.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
         s = self.img_size
         if train:
-            # Resize keeps small CIFAKE images usable; crop + flip are light augmentations.
             return T.Compose([T.Resize(int(s * 1.14)), T.RandomCrop(s), T.RandomHorizontalFlip(), T.ToTensor(), norm])
         return T.Compose([T.Resize(int(s * 1.14)), T.CenterCrop(s), T.ToTensor(), norm])
 
@@ -155,7 +134,7 @@ class CNNDetector:
                         f"On a Mac, re-run with --device cpu (or use Google Colab).")
                 scaler.scale(loss).backward()
                 scaler.unscale_(opt)
-                torch.nn.utils.clip_grad_norm_(self.model.parameters(), max_norm=1.0)  # keep updates small
+                torch.nn.utils.clip_grad_norm_(self.model.parameters(), max_norm=1.0)
                 scaler.step(opt)
                 scaler.update()
                 sched.step()
@@ -177,7 +156,7 @@ class CNNDetector:
                 m = compute_metrics([l for _, l in val_items], p)
                 msg += f" val_acc {m['accuracy']:.4f} val_auc {m['auc']:.4f}"
                 row.update(val_acc=m["accuracy"], val_auc=m["auc"])
-                if save_path and m["accuracy"] > best:  # keep the best epoch on validation data
+                if save_path and m["accuracy"] > best:
                     best = m["accuracy"]
                     self.save(save_path)
                     msg += "  <- saved (best so far)"
@@ -187,7 +166,7 @@ class CNNDetector:
             self.save(save_path)
         if save_path:
             Path(save_path).with_suffix(".history.json").write_text(json.dumps(history, indent=2))
-        if save_path and val_items:  # reload the best epoch
+        if save_path and val_items:
             self.model.load_state_dict(torch.load(save_path, map_location=self.device)["state_dict"])
         return self
 
@@ -230,14 +209,8 @@ class CNNDetector:
         return det
 
 
-# --------------------------------------------------------------------------- Method 3
 class CLIPProbeDetector:
-    """Frozen CLIP image encoder + a linear (logistic regression) classifier on its features.
-
-    This follows the idea of UnivFD (Ojha et al., CVPR 2023): CLIP's features were
-    never trained to spot fakes, so the classifier can't overfit to one generator's
-    artifacts, which tends to help on generators not seen during training.
-    """
+    """Frozen CLIP image encoder + a linear (logistic regression) classifier on its features."""
     name = "clip_probe"
 
     def __init__(self, arch: str = "ViT-B-32", pretrained: str | None = "openai", C: float = 1.0):
@@ -259,7 +232,7 @@ class CLIPProbeDetector:
                 with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=self.device == "cuda"):
                     f = self.model.encode_image(x.to(self.device))
                 f = f.float()
-                feats.append((f / f.norm(dim=-1, keepdim=True)).cpu().numpy())  # L2-normalise
+                feats.append((f / f.norm(dim=-1, keepdim=True)).cpu().numpy())
         return np.concatenate(feats) if feats else np.zeros((0, 1))
 
     def features_from_paths(self, paths, perturb=None, batch_size: int = 128, num_workers: int = 2):
@@ -299,7 +272,6 @@ class CLIPProbeDetector:
         return det
 
 
-# --------------------------------------------------------------------------- helpers
 METHODS = {"fft_svm": FFTSVMDetector, "resnet50": CNNDetector, "clip_probe": CLIPProbeDetector}
 DEFAULT_FILES = {"fft_svm": "fft_svm.joblib", "resnet50": "resnet50.pt", "clip_probe": "clip_probe.joblib"}
 

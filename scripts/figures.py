@@ -1,13 +1,4 @@
-"""Dataset figures for the report (no model needed).
-
-    python scripts/figures.py --data-dir data/cifake/test
-
-Writes to results/:
-    fig_samples.png   a grid of real vs AI-generated example images
-    fig_spectrum.png  average log power spectrum of real images, fake images, and their difference
-                      -> visual evidence for WHY the FFT method can work
-    fig_radial.png    average radial spectrum (energy vs. frequency), real vs fake
-"""
+"""Dataset figures: sample images and Fourier spectra."""
 import argparse
 import sys
 from pathlib import Path
@@ -38,7 +29,6 @@ def main():
     real = [p for p, l in items if l == 0]
     fake = [p for p, l in items if l == 1]
 
-    # samples
     k = 6
     fig, axes = plt.subplots(2, k, figsize=(7.0, 2.6))
     for row, (paths, name) in enumerate([(real, "Real"), (fake, "AI-generated")]):
@@ -54,7 +44,6 @@ def main():
     fig.savefig(out / "fig_samples.png")
     plt.close(fig)
 
-    # mean spectra
     def mean_spec(paths):
         return np.mean([log_power_spectrum(load_rgb(p), a.size) for p in paths], axis=0)
     sr, sf = mean_spec(real), mean_spec(fake)
@@ -67,19 +56,18 @@ def main():
         ax.axis("off")
     fig.colorbar(im, ax=axes[1], fraction=0.046, pad=0.02, label="log power")
     lim = np.percentile(np.abs(diff), 99)
-    im2 = axes[2].imshow(diff, cmap="RdBu_r", vmin=-lim, vmax=lim)  # diverging, grey-white midpoint = no difference
+    im2 = axes[2].imshow(diff, cmap="RdBu_r", vmin=-lim, vmax=lim)
     axes[2].set_title("Fake − Real", fontsize=8)
     axes[2].axis("off")
     fig.colorbar(im2, ax=axes[2], fraction=0.046, pad=0.02)
     fig.savefig(out / "fig_spectrum.png")
     plt.close(fig)
 
-    # radial profile
     rr = np.array([radial_profile(log_power_spectrum(load_rgb(p), a.size)) for p in real])
     rf = np.array([radial_profile(log_power_spectrum(load_rgb(p), a.size)) for p in fake])
     plt.rcParams["axes.grid"] = True
     fig, ax = plt.subplots(figsize=(3.5, 2.4))
-    f = np.arange(rr.shape[1]) / (a.size)  # cycles per pixel
+    f = np.arange(rr.shape[1]) / (a.size)
     for arr, c, lab in [(rr, REAL_C, "Real"), (rf, FAKE_C, "AI-generated")]:
         m, s = arr.mean(0), arr.std(0)
         ax.plot(f, m, color=c, lw=1.6, label=lab)

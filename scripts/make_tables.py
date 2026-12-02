@@ -1,14 +1,4 @@
-"""Turn results/results.csv into report-ready tables (Markdown + LaTeX) and figures (PNG, 300 dpi).
-
-    python scripts/make_tables.py --main-test cifake
-
-Outputs in results/:
-    table_main.md / .tex            all metrics, clean test set
-    table_generalization.md / .tex  accuracy + AUC on each test set (other generators)
-    table_robustness.md / .tex      accuracy under each perturbation
-    fig_robustness.png              grouped bars: accuracy per perturbation per method
-    fig_generalization.png          grouped bars: AUC per test set per method
-"""
+"""Build tables and figures from results/results.csv."""
 import argparse
 import sys
 from pathlib import Path
@@ -83,12 +73,10 @@ def main():
 
     df = pd.read_csv(a.results)
     df = df[~df.test_set.isin(a.exclude)]
-    # if an experiment was re-run, keep only the latest row
     df = df.drop_duplicates(["method", "train_set", "test_set", "perturbation"], keep="last")
     methods = ordered_methods(df)
     names = {m: METHOD_LABELS.get(m, m) for m in methods}
 
-    # ---- 1. main table
     main = df[(df.test_set == a.main_test) & (df.perturbation == "none")].set_index("method")
     if len(main):
         cols = ["accuracy", "precision", "recall", "f1", "auc", "real_acc", "fake_acc"]
@@ -97,7 +85,6 @@ def main():
         save_table(t, out / "table_main", f"Detection results on the clean {a.main_test} test set.", "tab:main")
         print("\nMAIN\n", t.round(3).to_string())
 
-    # ---- 2. generalisation across test sets
     clean = df[df.perturbation == "none"]
     if clean.test_set.nunique() > 1:
         tests = [a.main_test] + sorted(t for t in clean.test_set.unique() if t != a.main_test)
@@ -117,7 +104,6 @@ def main():
         fig.savefig(out / "fig_generalization.png")
         plt.close(fig)
 
-    # ---- 3. robustness
     rob = df[df.test_set == a.main_test]
     if rob.perturbation.nunique() > 1:
         perts = [p for p in DEFAULT_SUITE if p in set(rob.perturbation)] + \
@@ -127,7 +113,7 @@ def main():
         save_table(r, out / "table_robustness", f"Accuracy on {a.main_test} under common image degradations.",
                    "tab:robust")
         print("\nROBUSTNESS\n", r.round(3).to_string())
-        fig, ax = plt.subplots(figsize=(7.0, 2.6))  # full IEEE text width (figure*)
+        fig, ax = plt.subplots(figsize=(7.0, 2.6))
         grouped_bars(ax, pv, methods, "Accuracy")
         ax.set_xticklabels([PERT_LABELS.get(p, p) for p in perts])
         ax.axhline(0.5, color=INK2, lw=0.8, ls="--")

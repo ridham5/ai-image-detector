@@ -1,10 +1,4 @@
-"""Train one detector.
-
-Examples
-    python scripts/train.py --method fft_svm    --train-dir data/cifake/train --max-per-class 10000
-    python scripts/train.py --method resnet50   --train-dir data/cifake/train --max-per-class 20000 --epochs 3
-    python scripts/train.py --method clip_probe --train-dir data/cifake/train --max-per-class 20000
-"""
+"""Train one detector."""
 import argparse
 import json
 import random
@@ -27,17 +21,14 @@ def main():
     ap.add_argument("--max-per-class", type=int, default=None)
     ap.add_argument("--val-frac", type=float, default=0.1, help="part of train set held out for validation (resnet50)")
     ap.add_argument("--seed", type=int, default=42)
-    # resnet50
     ap.add_argument("--epochs", type=int, default=3)
     ap.add_argument("--batch-size", type=int, default=64)
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--img-size", type=int, default=224)
     ap.add_argument("--no-pretrained", action="store_true", help="random init (only for testing)")
     ap.add_argument("--num-workers", type=int, default=2)
-    # fft_svm
     ap.add_argument("--fft-size", type=int, default=128)
     ap.add_argument("--svm-C", type=float, default=10.0)
-    # clip_probe
     ap.add_argument("--clip-arch", default="ViT-B-32")
     ap.add_argument("--clip-pretrained", default="openai")
     ap.add_argument("--probe-C", type=float, default=1.0)
