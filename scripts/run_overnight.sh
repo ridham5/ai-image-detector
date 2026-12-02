@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Full run on a Mac (CPU for ResNet-50). Usage: bash scripts/run_overnight.sh
-# Keeps the Mac awake (caffeinate) and stops at the first error.
+# Full run on a Mac (ResNet-50 on CPU): bash scripts/run_overnight.sh
 set -e
 cd "$(dirname "$0")/.."
 caffeinate -i -w $$ &

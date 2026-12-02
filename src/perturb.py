@@ -1,15 +1,4 @@
-"""Image perturbations for the robustness experiment.
-
-Real-world images get compressed, resized and blurred when shared online.
-A good detector should still work after that. Each perturbation is written
-as a short spec string so it can be passed on the command line:
-
-    none          no change
-    jpeg:75       re-save as JPEG with quality 75
-    blur:1.5      Gaussian blur with sigma 1.5 pixels
-    resize:0.5    shrink to 50% then scale back up to the original size
-    noise:8       add Gaussian noise with std 8 (on the 0-255 scale)
-"""
+"""Image perturbations for the robustness experiment."""
 from __future__ import annotations
 
 import io

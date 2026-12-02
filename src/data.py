@@ -1,13 +1,4 @@
-"""Data loading.
-
-Every dataset is just a folder of images where some parent folder name says
-whether the image is real or fake. This matches both datasets we use:
-
-    CIFAKE:    cifake/train/REAL/*.jpg, cifake/train/FAKE/*.jpg, cifake/test/...
-    GenImage:  genimage/<generator>/val/nature/*.JPEG, .../val/ai/*.png
-
-Label convention used everywhere in this repo:  0 = REAL, 1 = FAKE (AI-generated).
-"""
+"""Image listing and loading."""
 from __future__ import annotations
 
 import random
@@ -32,11 +23,7 @@ def _label_from_path(rel: Path) -> int | None:
 
 
 def list_images(root: str | Path, max_per_class: int | None = None, seed: int = 0):
-    """Return a list of (path, label) for every image under `root`.
-
-    max_per_class: randomly keep at most this many images per class (useful on
-    free Colab, where training on all 100k CIFAKE images can be slow).
-    """
+    """Return a list of (path, label) for every image under `root`."""
     root = Path(root)
     if not root.exists():
         raise FileNotFoundError(f"Dataset folder not found: {root}")
@@ -88,7 +75,7 @@ def load_rgb(path: str) -> Image.Image:
         return im.convert("RGB")
 
 
-try:  # torch is only needed for the CNN / CLIP methods
+try:
     from torch.utils.data import Dataset
 
     class ImageListDataset(Dataset):
@@ -109,5 +96,5 @@ try:  # torch is only needed for the CNN / CLIP methods
                 img = self.perturb(img)
             return self.transform(img), label
 
-except ImportError:  # pragma: no cover
+except ImportError:
     pass

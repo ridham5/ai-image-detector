@@ -1,10 +1,4 @@
-"""Grad-CAM figure for the report: which regions made ResNet-50 decide "fake"?
-
-    python scripts/gradcam_figure.py --test-dir data/cifake/test --n 4
-
-Picks n correctly-classified real, n correctly-classified fake and (if any) n mistakes,
-and writes results/fig_gradcam.png (image row + heatmap row).
-"""
+"""Grad-CAM figure for ResNet-50."""
 import argparse
 import sys
 from pathlib import Path

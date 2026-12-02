@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Cross-generator experiment (Mac): download Tiny-GenImage validation images, test all 3 trained
-# detectors on Midjourney and BigGAN, rebuild the tables. Usage: bash scripts/run_genimage.sh
+# Test the trained detectors on Midjourney and BigGAN: bash scripts/run_genimage.sh
 set -e
 cd "$(dirname "$0")/.."
 caffeinate -i -w $$ &
