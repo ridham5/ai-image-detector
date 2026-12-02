@@ -109,7 +109,7 @@ docs/EXPLAINER.md                plain-English guide to every part + the equatio
 split 100k train / 20k test. Kaggle: `birdy654/cifake-real-and-ai-generated-synthetic-images`.
 `scripts/download_cifake.py` fetches it and links it to `data/cifake/`.
 
-**GenImage** (Zhu et al., NeurIPS 2023) — real ImageNet photos + images from 8 generators (Midjourney, SD v1.4/v1.5,
+**GenImage** (Zhu et al., NeurIPS 2023). Quickest route: `bash scripts/run_genimage.sh` downloads the small Tiny-GenImage validation split (about 1.75 GB) from Hugging Face, saves Midjourney and BigGAN test sets, and evaluates all three detectors. Full GenImage — real ImageNet photos + images from 8 generators (Midjourney, SD v1.4/v1.5,
 ADM, GLIDE, Wukong, VQDM, BigGAN). It is very large, so download only one or two generators' **validation** parts
 from the GenImage GitHub page and arrange them as:
 ```

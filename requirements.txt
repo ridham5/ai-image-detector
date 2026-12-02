@@ -11,3 +11,5 @@ matplotlib>=3.7
 joblib
 kagglehub
 gradio>=4.0
+pyarrow
+huggingface_hub
