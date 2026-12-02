@@ -25,7 +25,7 @@ def main():
     ap.add_argument("--max-per-class", type=int, default=None)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--batch-size", type=int, default=128)
-    ap.add_argument("--num-workers", type=int, default=2)
+    ap.add_argument("--num-workers", type=int, default=0)
     ap.add_argument("--results", default="results/results.csv")
     ap.add_argument("--save-preds", action="store_true", help="also save per-image probabilities")
     ap.add_argument("--device", choices=["auto", "cpu", "mps", "cuda"], default="auto",
