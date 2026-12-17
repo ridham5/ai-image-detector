@@ -75,6 +75,20 @@ python app.py
 
 `--method` can be `fft_svm`, `resnet50` or `clip_probe`.
 
+
+### Run the demo without retraining
+
+Download the trained models (final run reported in the paper):
+
+```bash
+curl -L -o models.zip https://github.com/ridham5/ai-image-detector/releases/download/v1.0-models/models.zip
+unzip models.zip        # creates models/ in the repo root
+python app.py           # opens the demo in the browser
+```
+
+The CLIP backbone weights download automatically the first time the demo runs.
+
+
 ## Project layout
 
 ```
